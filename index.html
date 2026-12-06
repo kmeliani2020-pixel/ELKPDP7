@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-LKPD Interaktif: SPtLDV dan Program Linear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#1c2338;--mute:#5d667c;--line:#e2e6f0;--soft:#f0f2f9;--ok:#14804a;--okbg:#e6f6ee;--bad:#c23b3b;--badbg:#fdeaea;--warn:#8a5a00;--warnbg:#fff4dc;--t1:#0d8f7e;--t2:#c8741a;--t3:#6455d1;--grid:#e8ebf3;--axis:#7d869c;--region:rgba(70,120,240,.24);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10131c;--card:#181c28;--ink:#e8ebf5;--mute:#9aa3b8;--line:#2a3042;--soft:#20263a;--ok:#4cc790;--okbg:#14301f;--bad:#ff8f8f;--badbg:#3a1a1d;--warn:#f0c36b;--warnbg:#3a2f14;--t1:#35c7b2;--t2:#f0a04b;--t3:#9d90ff;--grid:#262c3e;--axis:#8a93ac;--region:rgba(110,150,255,.30)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25}button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:940px;margin:0 auto;padding:0 16px}
+.hero{background:linear-gradient(135deg,#1f2a5a,#3a2f86 55%,#0d8f7e);color:#fff;padding:28px 0 26px}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hero h1{font-size:clamp(22px,4.4vw,32px);font-weight:800;margin:6px 0 4px}
+.hero .sub{opacity:.9}
+.ident{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ident label{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;font-size:13px;flex:1 1 220px}
+.ident input{flex:1;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.5);color:#fff;padding:2px 4px;min-width:0;outline:none}
+.ident input::placeholder{color:rgba(255,255,255,.6)}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+.prog .wrap{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600}
+.bar{flex:1;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--t1),var(--t3));border-radius:99px;transition:width .4s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+.card h3{font-size:15px;margin:16px 0 6px}
+.muted{color:var(--mute);font-size:13.5px}
+ul.tp{margin:8px 0 0;padding-left:20px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-top:12px}
+.fl{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:8px 10px;font-size:13px;background:var(--soft)}
+.fl b{display:block;color:var(--c);font-size:12px}
+</style>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">E-LKPD Interaktif · Matematika · Kelas XI · 90 menit</p>
+  <h1>Sistem Pertidaksamaan Linear Dua Variabel dan Program Linear</h1>
+  <p class="sub">Model pembelajaran Problem Based Learning (PBL)</p>
+  <div class="ident">
+    <label>Nama <input id="nama" placeholder="tulis namamu" autocomplete="off"></label>
+    <label>Kelas <input id="kelas" placeholder="mis. XI-2" autocomplete="off"></label>
+  </div>
+</div></header>
+<div class="prog"><div class="wrap"><span id="progTxt">Progres 0/11</span><div class="bar"><i id="progBar"></i></div></div></div>
+
+<main class="wrap">
+<section class="card">
+  <h2 style="font-size:18px">Tujuan pembelajaran</h2>
+  <ul class="tp">
+    <li>Menentukan daerah penyelesaian sistem pertidaksamaan linear dua variabel (SPtLDV) dan menjelaskan alasannya.</li>
+    <li>Menentukan sistem pertidaksamaan dari grafik daerah penyelesaian.</li>
+    <li>Menyusun model matematika dan menyelesaikan masalah program linear dengan uji titik pojok.</li>
+  </ul>
+  <p class="muted" style="margin-top:12px">Alur kegiatan: tiap kegiatan memakai fase PBL yang berbeda. Tombol <b>Cek Jawaban</b> memeriksa isianmu, tombol <b>Cek DHP</b> memeriksa daerah himpunan penyelesaianmu. Boleh mencoba lagi sampai benar.</p>
+  <div class="flow">
+    <div class="fl" style="--c:var(--t1)"><b>Kegiatan 1 · 25 menit</b>Fase 1 Orientasi masalah<br>Fase 2 Mengorganisasi belajar</div>
+    <div class="fl" style="--c:var(--t2)"><b>Kegiatan 2 · 25 menit</b>Fase 3 Membimbing penyelidikan</div>
+    <div class="fl" style="--c:var(--t3)"><b>Kegiatan 3 · 40 menit</b>Fase 4 Mengembangkan &amp; menyajikan hasil<br>Fase 5 Menganalisis &amp; mengevaluasi</div>
+  </div>
+</section>
+
+<style>
+.khead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.kno{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.khead h2{font-size:18px}
+.phase{border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.phase>b.pl{display:inline-block;font-size:12px;letter-spacing:.03em;color:var(--ac);text-transform:uppercase;margin-bottom:4px}
+.story{background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0}
+.sys{font-weight:700;font-size:16px;line-height:1.9;margin-top:6px}
+.q{font-weight:600;margin-top:8px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+@media(max-width:780px){.split{grid-template-columns:minmax(0,1fr)}}
+.plotbox{position:sticky;top:52px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}
+@media(max-width:780px){.plotbox{position:static}}
+canvas{display:block;width:100%;border-radius:8px;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ac);border:1.5px solid var(--ac)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--ac);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+input.num,select.sg{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:5px 6px;width:62px;text-align:center}
+select.sg{width:auto;padding:5px 4px}
+input.num.ok,select.sg.ok{border-color:var(--ok);background:var(--okbg)}
+input.num.bad,select.sg.bad{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:14px;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}.fb.bad{display:block;background:var(--badbg);color:var(--bad)}.fb.warn{display:block;background:var(--warnbg);color:var(--warn)}
+.fb b{font-weight:700}
+textarea{width:100%;min-height:72px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);resize:vertical}
+.ex{margin-top:8px;border:1px dashed var(--ac);border-radius:10px;padding:8px 12px;display:none;font-size:14px}
+details{margin-top:8px;font-size:14px}summary{cursor:pointer;color:var(--ac);font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl td,.tbl th{padding:6px 4px;text-align:left;vertical-align:middle}.tbl th{font-size:12px;color:var(--mute);font-weight:600}
+.tbl tr+tr td{border-top:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.seg label{position:relative}.seg input{position:absolute;opacity:0}
+.seg span{display:block;border:1.5px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13.5px;cursor:pointer}
+.seg input:checked+span{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.probe{font-size:13px;margin-top:8px;background:var(--soft);border-radius:8px;padding:8px 10px;min-height:44px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0}
+.crow+.crow{border-top:1px solid var(--line)}
+.tag{display:inline-flex;align-items:center;gap:6px;min-width:112px;font-weight:600;font-size:13.5px}
+.tag::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.crow .st{font-size:13px;margin-left:4px}
+.crow .st.ok{color:var(--ok)}.crow .st.bad{color:var(--bad)}.crow .st.warn{color:var(--warn)}
+</style>
+<!-- ============ KEGIATAN 1 ============ -->
+<section class="card" id="k1" style="--ac:var(--t1)">
+  <div class="khead"><span class="kno">1</span><div><h2>Menguji Kelayakan Titik dan Memahami DHP</h2><p class="muted">&#9201; 25 menit - Fase 1 dan Fase 2</p><p class="muted" style="margin-top:4px">Alokasi waktu: memahami masalah (4 menit), menilai empat rencana (8 menit), menguji titik batas dan grafik (8 menit), menyimpulkan (5 menit).</p></div></div>
+
+  <div class="phase"><b class="pl">Fase 1 - Orientasi pada masalah</b>
+    <div class="story">Panitia bazar sekolah menyiapkan dua jenis sarana informasi, yaitu <b>Rak Brosur</b> dan <b>Papan Informasi</b>. Setiap Rak Brosur membutuhkan 1 unit bahan display dan dapat menampilkan 2 media informasi berupa lembar brosur. Setiap Papan Informasi membutuhkan 2 unit bahan display dan menyediakan 1 media informasi berupa papan petunjuk. Bahan display tersedia paling banyak 10 unit, sedangkan panitia membutuhkan sekurang-kurangnya 4 unit media informasi. Misalkan <b>x</b> adalah jumlah Rak Brosur dan <b>y</b> adalah jumlah Papan Informasi. Model matematika sudah disediakan; tugasmu adalah menilai kelayakan beberapa rencana.</div>
+    <div class="story"><b>Model yang digunakan:</b><div class="sys">x + 2y &le; 10<br>2x + y &ge; 4<br>x &ge; 0 dan y &ge; 0</div></div>
+    <p class="q">Tantangan: tentukan rencana jumlah Rak Brosur dan Papan Informasi yang layak, amati letaknya pada grafik, dan jelaskan hubungan antara titik-titik yang memenuhi kendala dengan daerah himpunan penyelesaian.</p>
+  </div>
+
+  <div class="split">
+    <div>
+      <div class="phase"><b class="pl">Fase 2 - Mengorganisasi langkah</b>
+        <h3>Langkah 1 - Periksa alternatif titik</h3>
+        <p class="muted">Pada tabel, x menyatakan jumlah Rak Brosur dan y menyatakan jumlah Papan Informasi. Substitusikan koordinat setiap rencana ke dalam kedua pertidaksamaan. Pilih "Layak" jika seluruh syarat dipenuhi dan "Tidak layak" jika ada minimal satu syarat yang tidak dipenuhi.</p>
+        <table class="tbl"><thead><tr><th>Rencana</th><th>Koordinat (x, y)</th><th>Keputusan</th></tr></thead><tbody>
+          <tr><td>A</td><td>(2, 2)</td><td><select class="sg" id="k1pA" aria-label="Keputusan rencana A"><option value="">Pilih</option><option value="yes">Layak</option><option value="no">Tidak layak</option></select></td></tr>
+          <tr><td>B</td><td>(8, 2)</td><td><select class="sg" id="k1pB" aria-label="Keputusan rencana B"><option value="">Pilih</option><option value="yes">Layak</option><option value="no">Tidak layak</option></select></td></tr>
+          <tr><td>C</td><td>(1, 1)</td><td><select class="sg" id="k1pC" aria-label="Keputusan rencana C"><option value="">Pilih</option><option value="yes">Layak</option><option value="no">Tidak layak</option></select></td></tr>
+          <tr><td>D</td><td>(0, 5)</td><td><select class="sg" id="k1pD" aria-label="Keputusan rencana D"><option value="">Pilih</option><option value="yes">Layak</option><option value="no">Tidak layak</option></select></td></tr>
+        </tbody></table>
+        <div class="acts"><button class="btn" id="b1m">Periksa Kelayakan</button></div>
+        <div class="fb" id="f1m" aria-live="polite"></div>
+
+        <h3>Langkah 2 - Periksa titik pada garis batas</h3>
+        <p class="muted">Titik D (0, 5) terletak tepat pada garis x + 2y = 10 dan memenuhi pertidaksamaan kedua. Apakah titik D termasuk DHP?</p>
+        <select class="sg" id="boundary1" aria-label="Apakah titik pada garis batas termasuk DHP?" style="margin-top:6px">
+          <option value="">Pilih jawaban</option><option value="included">Ya, termasuk DHP</option><option value="excluded">Tidak termasuk DHP</option>
+        </select>
+        <div class="acts"><button class="btn" id="b1a">Periksa Jawaban</button></div>
+        <div class="fb" id="f1a" aria-live="polite"></div>
+
+        <h3>Langkah 3 - Jelaskan hasil pengamatan</h3>
+        <p class="muted">Mengapa suatu titik harus memenuhi semua pertidaksamaan agar dapat disebut anggota DHP?</p>
+        <textarea id="t1" placeholder="Tuliskan alasanmu dengan kalimat sendiri..."></textarea>
+        <div class="acts"><button class="btn ghost" id="r1" disabled>Bandingkan dengan contoh penjelasan</button></div>
+        <div class="ex" id="e1"><b>Contoh penjelasan:</b> DHP merupakan irisan seluruh daerah yang memenuhi setiap pertidaksamaan, termasuk syarat x &ge; 0 dan y &ge; 0. Karena itu, sebuah titik baru disebut anggota DHP apabila memenuhi semua syarat secara bersamaan. Titik D (0, 5) termasuk DHP karena memenuhi 0 + 2(5) = 10 dan 2(0) + 5 = 5 &ge; 4. Tanda &le; atau &ge; juga memuat kesamaan, sehingga titik pada garis batas dapat termasuk DHP selama memenuhi kendala lainnya.</div>
+      </div>
+    </div>
+    <div class="plotbox">
+      <canvas id="c1" aria-label="Grafik daerah himpunan penyelesaian kegiatan 1. Klik untuk menguji titik."></canvas>
+      <div class="legend" id="l1"></div>
+      <div class="probe" id="p1">Sumbu-x menunjukkan jumlah Rak Brosur dan sumbu-y menunjukkan jumlah Papan Informasi. Klik sebuah titik untuk memeriksa apakah rencana tersebut memenuhi seluruh pertidaksamaan.</div>
+      <div class="acts"><button class="btn ghost" id="clr1" style="padding:4px 12px;font-size:13px">Hapus titik uji</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KEGIATAN 2 ============ -->
+<section class="card" id="k2" style="--ac:var(--t2)">
+  <div class="khead"><span class="kno">2</span><div><h2>Menganalisis Kesalahan pada Grafik</h2><p class="muted">⏱ 25 menit · Fase 3</p><p class="muted" style="margin-top:4px">Alokasi waktu: mengamati grafik (5 menit), memeriksa dan memperbaiki tanda (8 menit), mengecek DHP (7 menit), menjelaskan alasan (5 menit).</p></div></div>
+  <div class="phase"><b class="pl">Fase 3 · Membimbing penyelidikan</b>
+    <div class="story">Seorang siswa mengamati grafik zona yang diarsir, kemudian menuliskan sistem pertidaksamaan. Setelah diperiksa, ternyata ada satu tanda pertidaksamaan yang keliru. Tugasmu adalah menemukan dan memperbaiki kesalahan tersebut.</div>
+    <p class="q">Gunakan titik uji (3, 1) dan posisi daerah arsiran untuk memeriksa jawaban siswa.</p>
+    <details><summary>Petunjuk analisis</summary>
+      <ol style="margin:6px 0 0;padding-left:20px"><li>Periksa apakah persamaan garis pada setiap baris sudah sesuai dengan grafik.</li><li>Substitusikan titik (3, 1) ke persamaan garis yang sedang diperiksa.</li><li>Bandingkan hasil substitusi dengan konstanta di ruas kanan untuk menentukan tanda pertidaksamaan yang tepat.</li></ol></details>
+  </div>
+  <div class="split">
+    <div>
+      <h3 style="margin-top:4px">Grafik soal</h3>
+      <canvas id="c2t" aria-label="Grafik daerah arsiran zona parkir"></canvas>
+      <div class="legend" id="l2"></div>
+    </div>
+    <div>
+      <h3 style="margin-top:4px">Periksa jawaban siswa</h3>
+      <div id="rows2"></div>
+      <p class="muted" style="margin-top:6px">Koefisien dan konstanta sudah disediakan. Temukan satu tanda yang keliru dan perbaiki tanpa mengubah persamaan garis yang sudah benar.</p>
+      <div class="acts"><button class="btn" id="b2a">Periksa Koreksi</button><button class="btn ghost" id="b2b">Cek DHP</button></div>
+      <div class="fb" id="f2a" aria-live="polite"></div>
+      <div class="fb" id="f2b" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="split" style="margin-top:14px">
+    <div>
+      <h3 style="margin-top:4px">DHP dari jawabanmu</h3>
+      <canvas id="c2s" aria-label="Daerah penyelesaian dari jawabanmu"></canvas>
+    </div>
+    <div>
+      <h3 style="margin-top:4px">Jelaskan letak kesalahannya</h3>
+      <textarea id="t2" placeholder="Sebutkan tanda yang keliru dan jelaskan hasil substitusi titik (3, 1)."></textarea>
+      <div class="acts"><button class="btn ghost" id="r2" disabled>Bandingkan dengan contoh penjelasan</button></div>
+      <div class="ex" id="e2"><b>Contoh penjelasan:</b> Kesalahan terdapat pada tanda pertidaksamaan garis biru. Untuk titik uji (3, 1), diperoleh 3 − 1 = 2. Karena daerah arsiran memuat titik tersebut dan 2 lebih besar daripada −2, tanda yang tepat adalah x − y ≥ −2, bukan x − y ≤ −2. Garis hijau tetap x + y ≤ 6, garis ungu tetap 3x + y ≥ 6, dan batas sumbu-x adalah y ≥ 0.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KEGIATAN 3 ============ -->
+<style>
+.lockmsg{display:none;font-size:13.5px;font-weight:600;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.locked{opacity:.6}.locked .lockmsg{display:block}
+.obj{margin-top:8px;font-weight:600}
+.fixedrow{font-size:13.5px;color:var(--mute);padding:6px 0;border-top:1px solid var(--line)}
+.tbl td.maxrow,.maxrow{background:var(--okbg)}
+.finish{display:none;text-align:center;border-color:var(--ok)}
+.finish.show{display:block}
+</style>
+<section class="card" id="k3" style="--ac:var(--t3)">
+  <div class="khead"><span class="kno">3</span><div><h2>Mengevaluasi Keputusan dalam Program Linear</h2><p class="muted">&#9201; 40 menit - Fase 4 dan Fase 5</p></div></div>
+  <div class="phase"><b class="pl">Fase 4 - Mengembangkan dan menyajikan hasil karya</b>
+    <div class="story">Panitia bazar sekolah merencanakan promosi menggunakan dua media, yaitu <b>Paket Konten Media Sosial</b> dan <b>Paket Poster Cetak</b>. Setiap Paket Konten Media Sosial membutuhkan 2 jam kerja dan diperkirakan menjangkau 500 orang. Setiap Paket Poster Cetak membutuhkan 1 jam kerja dan diperkirakan menjangkau 350 orang. Dalam satu minggu, panitia hanya mampu menangani paling banyak 10 paket promosi dan memiliki waktu kerja paling banyak 14 jam. Misalkan <b>x</b> adalah jumlah Paket Konten Media Sosial dan <b>y</b> adalah jumlah Paket Poster Cetak. Panitia ingin menentukan kombinasi promosi yang memberikan jangkauan maksimum.</div>
+    <div class="story"><b>Model matematika yang telah disusun:</b><div class="sys">x + y &le; 10<br>2x + y &le; 14<br>x &ge; 0 dan y &ge; 0<br>Fungsi tujuan (maksimumkan): f(x, y) = 500x + 350y (jangkauan orang)</div></div>
+    <p class="q">Tugas kelompokmu bukan menyusun model dari awal, melainkan menafsirkan kendala, menilai kelayakan beberapa rencana, membandingkan hasil pada titik pojok, lalu menyusun dan mempresentasikan rekomendasi kepada panitia bazar.</p><p class="muted" style="margin-top:8px">Alokasi 40 menit: interpretasi model dan pemeriksaan rencana (10 menit), analisis titik pojok dan rekomendasi (15 menit), laporan dan presentasi kelompok (10 menit), evaluasi dan refleksi (5 menit).</p>
+  </div>
+  <div class="split">
+    <div>
+      <h3 style="margin-top:4px">Langkah 1 - Tafsirkan model matematika</h3>
+      <p class="muted">Pilih makna yang tepat untuk setiap bentuk matematika.</p>
+      <div class="crow"><span class="tag" style="--c:var(--t2)">x + y &le; 10</span><select class="sg" id="m3a" aria-label="Makna kendala pertama"><option value="">Pilih makna</option><option value="capacity">Jumlah paket promosi paling banyak 10</option><option value="hours">Waktu kerja paling banyak 14 jam</option><option value="reach">Perkiraan jumlah orang yang dijangkau</option></select></div>
+      <div class="crow"><span class="tag" style="--c:var(--t3)">2x + y &le; 14</span><select class="sg" id="m3b" aria-label="Makna kendala kedua"><option value="">Pilih makna</option><option value="capacity">Jumlah paket promosi paling banyak 10</option><option value="hours">Waktu kerja paling banyak 14 jam</option><option value="reach">Perkiraan jumlah orang yang dijangkau</option></select></div>
+      <div class="crow"><span class="tag" style="--c:var(--t1)">f(x, y) = 500x + 350y</span><select class="sg" id="m3c" aria-label="Makna fungsi tujuan"><option value="">Pilih makna</option><option value="capacity">Jumlah paket promosi paling banyak 10</option><option value="hours">Waktu kerja paling banyak 14 jam</option><option value="reach">Perkiraan jumlah orang yang dijangkau</option></select></div>
+      <div class="acts"><button class="btn" id="b3a">Periksa Interpretasi</button></div>
+      <div class="fb" id="f3a" aria-live="polite"></div>
+
+      <h3>Langkah 2 - Periksa kelayakan rencana</h3>
+      <p class="muted">Berdasarkan dua kendala pada model, tentukan apakah setiap rencana dapat dilaksanakan.</p>
+      <table class="tbl"><thead><tr><th>Rencana</th><th>(x, y)</th><th>Keputusan</th></tr></thead><tbody>
+        <tr><td>P</td><td>(6, 5)</td><td><select class="sg" id="c3p" aria-label="Kelayakan rencana P"><option value="">Pilih</option><option value="yes">Layak</option><option value="no">Tidak layak</option></select></td></tr>
+        <tr><td>Q</td><td>(4, 6)</td><td><select class="sg" id="c3q" aria-label="Kelayakan rencana Q"><option value="">Pilih</option><option value="yes">Layak</option><option value="no">Tidak layak</option></select></td></tr>
+        <tr><td>R</td><td>(7, 0)</td><td><select class="sg" id="c3r" aria-label="Kelayakan rencana R"><option value="">Pilih</option><option value="yes">Layak</option><option value="no">Tidak layak</option></select></td></tr>
+      </tbody></table>
+      <div class="acts"><button class="btn" id="b3b">Periksa Kelayakan</button></div>
+      <div class="fb" id="f3b" aria-live="polite"></div>
+    </div>
+    <div class="plotbox">
+      <canvas id="c3" aria-label="Grafik daerah penyelesaian program linear"></canvas>
+      <div class="legend" id="l3"></div>
+      <p class="muted" style="margin-top:8px">Grafik menunjukkan irisan kedua kendala pada kuadran I. Titik pojok akan diberi label setelah pemeriksaan rencana selesai.</p>
+    </div>
+  </div>
+
+  <div class="phase locked" id="f4rest" inert><b class="pl">Fase 4 - Mengembangkan dan menyajikan hasil karya</b>
+    <div class="lockmsg">Selesaikan Langkah 1 (interpretasi model) dan Langkah 2 (kelayakan rencana) untuk membuka kegiatan pengembangan hasil.</div>
+    <h3 style="margin-top:4px">Langkah 3 - Bandingkan nilai pada titik pojok</h3>
+    <p class="muted">Hitung nilai fungsi tujuan f(x, y) = 500x + 350y pada setiap titik pojok. Tuliskan hasilnya dalam perkiraan jumlah orang yang dijangkau.</p>
+    <table class="tbl" id="tb3"><thead><tr><th>Titik pojok</th><th>Koordinat</th><th>Nilai f (orang)</th></tr></thead><tbody>
+      <tr><td>O</td><td>(0, 0)</td><td><input class="num" style="width:96px" id="v0" inputmode="decimal" aria-label="nilai f di O"></td></tr>
+      <tr><td>A</td><td>(7, 0)</td><td><input class="num" style="width:96px" id="v1" inputmode="decimal" aria-label="nilai f di A"></td></tr>
+      <tr><td>B</td><td>( <input class="num" id="bx" inputmode="decimal" aria-label="x titik B"> , <input class="num" id="by" inputmode="decimal" aria-label="y titik B"> )</td><td><input class="num" style="width:96px" id="v2" inputmode="decimal" aria-label="nilai f di B"></td></tr>
+      <tr><td>C</td><td>(0, 10)</td><td><input class="num" style="width:96px" id="v3" inputmode="decimal" aria-label="nilai f di C"></td></tr>
+    </tbody></table>
+    <details><summary>Petunjuk mencari titik B</summary><p>Titik B merupakan perpotongan garis x + y = 10 dan 2x + y = 14. Gunakan eliminasi atau substitusi untuk memperoleh koordinatnya.</p></details>
+    <div class="acts"><button class="btn" id="b3c">Periksa Perhitungan</button></div>
+    <div class="fb" id="f3c" aria-live="polite"></div>
+
+    <h3>Langkah 4 - Berikan rekomendasi</h3>
+    <div>Panitia sebaiknya menggunakan <input class="num" id="kx" inputmode="decimal" aria-label="jumlah paket konten media sosial"> paket konten media sosial dan <input class="num" id="ky" inputmode="decimal" aria-label="jumlah paket poster cetak"> paket poster cetak, dengan perkiraan jangkauan <input class="num" style="width:96px" id="km" inputmode="decimal" aria-label="jangkauan maksimum"> orang.</div>
+    <div class="acts"><button class="btn" id="b3d">Periksa Rekomendasi</button></div>
+    <div class="fb" id="f3d" aria-live="polite"></div>
+
+    <h3>Langkah 5 - Susun laporan keputusan kelompok</h3>
+    <p class="muted">Setelah menyelesaikan perhitungan, diskusikan hasilnya. Tuliskan laporan singkat sebanyak 3-4 kalimat dengan memuat: (1) kombinasi media promosi yang direkomendasikan, (2) alasan berdasarkan nilai fungsi tujuan, (3) bagaimana kedua kendala membatasi pilihan panitia, serta (4) alasan rekomendasi kelompok lebih baik dibandingkan pilihan lain yang masih layak.</p>
+    <textarea id="t3report" placeholder="Tuliskan rekomendasi dan alasan matematis kelompokmu dalam 3-4 kalimat..." style="margin-top:8px"></textarea>
+    <label class="muted" style="display:block;margin-top:8px"><input type="checkbox" id="presented"> Kelompok kami telah menyampaikan rekomendasi secara singkat di depan kelas.</label>
+    <div class="acts"><button class="btn" id="b3f">Selesaikan Laporan dan Presentasi</button></div>
+    <div class="fb" id="f3f" aria-live="polite"></div>
+  </div>
+
+  <div class="phase locked" id="f5" inert><b class="pl">Fase 5 - Menganalisis dan mengevaluasi proses pemecahan masalah</b>
+    <div class="lockmsg">Selesaikan perhitungan titik pojok, rekomendasi, serta laporan dan presentasi kelompok pada Fase 4 untuk membuka evaluasi.</div>
+    <h3>Langkah 6 - Evaluasi usulan lain</h3>
+    <p>Panitia mengusulkan rencana tambahan berupa <b>5 paket konten media sosial dan 5 paket poster cetak</b>. Bagaimana penilaianmu terhadap rencana tersebut?</p>
+    <select class="sg" id="ev" style="max-width:100%;margin-top:6px" aria-label="Keputusan evaluasi rencana tambahan">
+      <option value="">Pilih jawaban</option>
+      <option value="yes">Layak, seluruh kendala terpenuhi</option>
+      <option value="capacity">Tidak layak, melampaui batas jumlah paket</option>
+      <option value="hours">Tidak layak, melampaui batas waktu kerja</option>
+      <option value="both">Tidak layak, melanggar kedua kendala</option>
+    </select>
+    <div class="acts"><button class="btn" id="b3e">Periksa Evaluasi</button></div>
+    <div class="fb" id="f3e" aria-live="polite"></div>
+    <h3>Refleksi proses pemecahan masalah</h3>
+    <p class="muted">Jelaskan mengapa rencana yang memenuhi batas jumlah paket belum tentu layak dilaksanakan. Gunakan rencana 5 Paket Konten Media Sosial dan 5 Paket Poster Cetak sebagai contoh.</p>
+    <textarea id="evReason" placeholder="Tuliskan alasanmu dengan membandingkan jumlah paket dan waktu kerja..." style="margin-top:8px"></textarea>
+  </div>
+</section>
+
+<section class="card finish" id="fin" style="--ac:var(--t1)">
+  <h2>🎉 Semua kegiatan selesai!</h2>
+  <p class="muted" style="margin-top:6px">Kamu sudah menguji kelayakan titik, menganalisis kesalahan grafik, mengevaluasi keputusan program linear, serta menyusun dan mempresentasikan rekomendasi kelompok. Tunjukkan halaman ini kepada gurumu.</p>
+</section>
+</main>
+<p class="muted" style="text-align:center;margin:8px 0 28px">E-LKPD Matematika · Model PBL</p>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],EPS=1e-9;
+const GREEN='#1f9d55',BLUE='#2f6fed',PURPLE='#8a4fd6',ORANGE='#e08a1e',GRAY='#6b7385',RED='#d64545';
+const fmt=n=>String(+(+n).toFixed(2)).replace('.',',');
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+function parseNum(v){if(v==null)return NaN;let s=String(v).trim().replace(/^rp\.?\s*/i,'').replace(/\s/g,'').replace('−','-');if(!s)return NaN;
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');
+  if(/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)){const p=s.split('/');return +p[1]===0?NaN:parseFloat(p[0])/parseFloat(p[1]);}
+  return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN;}
+const val=id=>parseNum($('#'+id).value);
+function fb(id,type,html){const e=$('#'+id);e.className='fb '+type;e.innerHTML=html;}
+function mark(el,ok){el.classList.remove('ok','bad');el.classList.add(ok?'ok':'bad');}
+const done=new Set();
+function progress(k){done.add(k);const n=done.size;$('#progTxt').textContent='Progres '+n+'/11';$('#progBar').style.width=(n/11*100)+'%';
+  if(n===11)$('#fin').classList.add('show');
+  if(done.has('k3a')&&done.has('k3b')){const f=$('#f4rest');f.classList.remove('locked');f.removeAttribute('inert');}
+  if(done.has('k3c')&&done.has('k3d')&&done.has('k3f')){const f=$('#f5');f.classList.remove('locked');f.removeAttribute('inert');}}
+function legend(id,items){$('#'+id).innerHTML=items.map(i=>'<span style="--c:'+i.color+'">'+i.name+'</span>').join('');}
+function reveal(ta,btn,ex,min){$(ta).addEventListener('input',()=>{$(btn).disabled=$(ta).value.trim().length<min;});$(btn).addEventListener('click',()=>{$(ex).style.display='block';});}
+
+/* ---------- geometri ---------- */
+const norm=k=>k.s==='ge'?{a:-k.a,b:-k.b,c:-k.c}:{a:k.a,b:k.b,c:k.c};
+const inside=(cons,x,y)=>cons.every(k=>{const n=norm(k);return n.a*x+n.b*y<=n.c+EPS;});
+function clip(poly,n){const out=[];for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length];
+  const fp=n.a*P[0]+n.b*P[1]-n.c,fq=n.a*Q[0]+n.b*Q[1]-n.c,pi=fp<=EPS,qi=fq<=EPS;
+  if(pi)out.push(P);if(pi!==qi){const t=fp/(fp-fq);out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]);}}return out;}
+function regionPoly(cons,B){let p=[[B.xmin,B.ymin],[B.xmax,B.ymin],[B.xmax,B.ymax],[B.xmin,B.ymax]];for(const k of cons){if(p.length<3)return[];p=clip(p,norm(k));}return p;}
+function diff(A,Bc,box){for(let x=box.xmin;x<=box.xmax;x+=.25)for(let y=box.ymin;y<=box.ymax;y+=.25){const a=inside(A,x,y),b=inside(Bc,x,y);if(a!==b)return a?'wide':'narrow';}return null;}
+function lineMatch(r,T){const k=Math.abs(T.A)>EPS?r.a/T.A:r.b/T.B;
+  const line=Math.abs(k)>EPS&&near(r.a,k*T.A)&&near(r.b,k*T.B)&&near(r.c,k*T.C);
+  if(!line)return{line:false,sign:false};const eff=k>0?r.s:(r.s==='le'?'ge':'le');return{line:true,sign:eff===T.s};}
+
+function plot(cv,o){cv._o=o;const dpr=window.devicePixelRatio||1,W=cv.clientWidth||360,B=o.box,H=Math.round(W*(B.ymax-B.ymin)/(B.xmax-B.xmin));
+  cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const cs=getComputedStyle(document.documentElement),c=n=>cs.getPropertyValue(n).trim();
+  const sx=W/(B.xmax-B.xmin),sy=H/(B.ymax-B.ymin),X=x=>(x-B.xmin)*sx,Y=y=>H-(y-B.ymin)*sy,gs=o.grid||1,tk=o.tick||1;
+  g.fillStyle=c('--card');g.fillRect(0,0,W,H);
+  g.lineWidth=1;g.strokeStyle=c('--grid');g.beginPath();
+  for(let x=Math.ceil(B.xmin/gs)*gs;x<=B.xmax;x+=gs){g.moveTo(X(x),0);g.lineTo(X(x),H);}
+  for(let y=Math.ceil(B.ymin/gs)*gs;y<=B.ymax;y+=gs){g.moveTo(0,Y(y));g.lineTo(W,Y(y));}g.stroke();
+  if(o.cons&&o.cons.length){const p=regionPoly(o.cons,B);if(p.length>2){g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.closePath();g.fillStyle=c('--region');g.fill();}}
+  g.strokeStyle=c('--axis');g.lineWidth=1.6;g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),H);g.stroke();
+  g.fillStyle=c('--mute');g.font='10px system-ui,sans-serif';g.textAlign='center';
+  for(let x=Math.ceil(B.xmin/tk)*tk;x<=B.xmax;x+=tk){if(x!==0)g.fillText(x,X(x),Y(0)+12);}
+  g.textAlign='right';for(let y=Math.ceil(B.ymin/tk)*tk;y<=B.ymax;y+=tk){if(y!==0)g.fillText(y,X(0)-4,Y(y)+3);}
+  g.fillText('O',X(0)-4,Y(0)+12);g.font='italic 12px system-ui,sans-serif';g.textAlign='left';g.fillText('x',W-12,Y(0)-6);g.fillText('y',X(0)+6,12);
+  (o.lines||[]).forEach(L=>{g.strokeStyle=L.color;g.lineWidth=2.4;g.beginPath();
+    if(Math.abs(L.b)>EPS){g.moveTo(X(B.xmin),Y((L.c-L.a*B.xmin)/L.b));g.lineTo(X(B.xmax),Y((L.c-L.a*B.xmax)/L.b));}
+    else{const x=L.c/L.a;g.moveTo(X(x),Y(B.ymin));g.lineTo(X(x),Y(B.ymax));}g.stroke();});
+  g.font='600 11px system-ui,sans-serif';g.textAlign='left';
+  (o.pts||[]).forEach(p=>{g.beginPath();g.arc(X(p.x),Y(p.y),p.r||4.5,0,6.283);g.fillStyle=p.color;g.fill();g.lineWidth=1.5;g.strokeStyle=c('--card');g.stroke();
+    if(p.label){g.fillStyle=c('--ink');g.fillText(p.label,X(p.x)+7,Y(p.y)-7);}});}
+function redrawAll(){$$('canvas').forEach(cv=>cv._o&&plot(cv,cv._o));}
+window.addEventListener('resize',redrawAll);
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redrawAll);}catch(e){}
+
+/* ---------- baris pertidaksamaan ---------- */
+function buildRows(el,rows){el.innerHTML=rows.map((r,i)=>'<div class="crow" data-i="'+i+'"><span class="tag" style="--c:'+r.color+'">'+r.name+'</span>'+
+  '<input class="num" data-k="a" inputmode="decimal" aria-label="koefisien x '+r.name+'"> x + <input class="num" data-k="b" inputmode="decimal" aria-label="koefisien y '+r.name+'"> y '+
+  '<select class="sg" data-k="s" aria-label="tanda '+r.name+'"><option value="">?</option><option value="le">≤</option><option value="ge">≥</option></select> '+
+  '<input class="num" data-k="c" inputmode="decimal" aria-label="konstanta '+r.name+'"><span class="st"></span></div>').join('');}
+function readRows(el){return $$('#'+el.id+' .crow').map(row=>{const g=k=>row.querySelector('[data-k='+k+']'),a=parseNum(g('a').value),b=parseNum(g('b').value),c=parseNum(g('c').value),s=g('s').value;
+  return{row,a,b,c,s,valid:![a,b,c].some(isNaN)&&s!==''&&(Math.abs(a)>EPS||Math.abs(b)>EPS)};});}
+function setStatus(row,type,txt){const s=row.querySelector('.st');s.className='st '+type;s.textContent=txt;
+  row.querySelectorAll('input.num,select.sg').forEach(e=>{e.classList.remove('ok','bad');if(type==='ok')e.classList.add('ok');else if(type==='bad')e.classList.add('bad');});}
+
+/* ================= KEGIATAN 1 ================= */
+const B1={xmin:-1,xmax:11,ymin:-1,ymax:7};
+const T1=[{name:'x + 2y = 10',color:GREEN,A:1,B:2,C:10,s:'le'},{name:'2x + y = 4',color:BLUE,A:2,B:1,C:4,s:'ge'}];
+const cons1=T1.map(t=>({a:t.A,b:t.B,c:t.C,s:t.s})).concat([{a:1,b:0,c:0,s:'ge'},{a:0,b:1,c:0,s:'ge'}]);
+const k1={pts:[]};
+const sys1=(x,y)=>[x+2*y<=10,2*x+y>=4,x>=0,y>=0];
+function draw1(){
+  const pts=k1.pts;
+  plot($('#c1'),{box:B1,cons:cons1,lines:T1.map(t=>({a:t.A,b:t.B,c:t.C,color:t.color})),pts:pts});
+  legend('l1',[{color:GREEN,name:'x + 2y = 10'},{color:BLUE,name:'2x + y = 4'},{color:GREEN,name:'Titik hijau = memenuhi kendala'},{color:RED,name:'Titik merah = tidak memenuhi'}]);
+}
+$('#b1m').addEventListener('click',()=>{
+  const exp={k1pA:'yes',k1pB:'no',k1pC:'no',k1pD:'yes'};let all=true,empty=false;
+  Object.keys(exp).forEach(id=>{const el=$('#'+id),v=el.value,ok=v===exp[id];mark(el,ok);if(!v)empty=true;if(!ok)all=false;});
+  if(all){fb('f1m','ok','<b>Semua keputusan tepat!</b> Rencana A dan D memenuhi kedua kendala, sedangkan B dan C tidak memenuhi seluruh syarat.');progress('k1m');}
+  else fb('f1m',empty?'warn':'bad',empty?'Tentukan keputusan untuk semua rencana terlebih dahulu.':'Masih ada keputusan yang belum tepat. Uji kedua pertidaksamaan untuk setiap koordinat.');
+});
+$('#b1a').addEventListener('click',()=>{
+  const v=$('#boundary1').value;
+  if(v==='included'){fb('f1a','ok','<b>Tepat!</b> Tanda &le; memuat kesamaan. Karena titik D juga memenuhi pertidaksamaan kedua dan syarat nonnegatif, titik tersebut termasuk DHP.');progress('k1a');}
+  else if(!v)fb('f1a','warn','Pilih salah satu jawaban terlebih dahulu.');
+  else fb('f1a','bad','Perhatikan bahwa tanda &le; berarti nilai di ruas kiri boleh sama dengan nilai di ruas kanan.');
+});
+$('#c1').addEventListener('click',e=>{
+  const cv=e.currentTarget,r=cv.getBoundingClientRect(),x=Math.round(B1.xmin+(e.clientX-r.left)/r.width*(B1.xmax-B1.xmin)),y=Math.round(B1.ymax-(e.clientY-r.top)/r.height*(B1.ymax-B1.ymin));
+  const t=sys1(x,y),ok=t.every(Boolean),m=v=>v?'✓':'✗';
+  k1.pts.push({x:x,y:y,color:ok?GREEN:RED,label:'('+x+', '+y+')'});if(k1.pts.length>12)k1.pts.shift();
+  $('#p1').innerHTML='Titik ('+x+', '+y+'):<br>① '+x+' + 2('+y+') = '+(x+2*y)+' &le; 10 '+m(t[0])+'<br>② 2('+x+') + '+y+' = '+(2*x+y)+' &ge; 4 '+m(t[1])+'<br>③ x &ge; 0 '+m(t[2])+' &nbsp; ④ y &ge; 0 '+m(t[3])+'<br><b style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+(ok?'Titik memenuhi seluruh kendala dan termasuk DHP.':'Titik tidak memenuhi seluruh kendala sehingga berada di luar DHP.')+'</b>';
+  draw1();
+});
+$('#clr1').addEventListener('click',()=>{k1.pts=[];$('#p1').textContent='Klik sebuah titik pada grafik untuk memeriksa apakah titik tersebut memenuhi seluruh pertidaksamaan.';draw1();});
+reveal('#t1','#r1','#e1',20);
+$('#r1').addEventListener('click',()=>progress('k1b'));
+draw1();
+
+/* ================= KEGIATAN 2 ================= */
+const B2={xmin:-1,xmax:8,ymin:-1,ymax:7};
+const T2=[{name:'Garis hijau',color:GREEN,A:1,B:1,C:6,s:'le'},{name:'Garis biru',color:BLUE,A:1,B:-1,C:-2,s:'ge'},{name:'Garis ungu',color:PURPLE,A:3,B:1,C:6,s:'ge'},{name:'Sumbu-x',color:GRAY,A:0,B:1,C:0,s:'ge'}];
+const tcons2=T2.map(t=>({a:t.A,b:t.B,c:t.C,s:t.s})),tlines2=T2.map(t=>({a:t.A,b:t.B,c:t.C,color:t.color}));
+buildRows($('#rows2'),T2);
+const initial2=[{a:1,b:1,s:'le',c:6},{a:1,b:-1,s:'le',c:-2},{a:3,b:1,s:'ge',c:6},{a:0,b:1,s:'ge',c:0}];
+$$('#rows2 .crow').forEach((row,i)=>{const d=initial2[i];['a','b','c','s'].forEach(k=>{row.querySelector('[data-k='+k+']').value=String(d[k]);});});
+plot($('#c2t'),{box:B2,cons:tcons2,lines:tlines2,pts:[[2,0],[6,0],[2,4],[1,3]].map(p=>({x:p[0],y:p[1],color:'#222a44',label:'('+p[0]+', '+p[1]+')'}))});
+legend('l2',T2.slice(0,3).map(t=>({color:t.color,name:t.name})));
+plot($('#c2s'),{box:B2});
+$('#b2a').addEventListener('click',()=>{const rs=readRows($('#rows2'));let good=0,empty=0;
+  rs.forEach((r,i)=>{if(!r.valid){empty++;setStatus(r.row,'warn','lengkapi');return;}
+    const m=lineMatch(r,T2[i]);
+    if(m.line&&m.sign){good++;setStatus(r.row,'ok','tepat');}
+    else if(m.line)setStatus(r.row,'warn','garis tepat, tanda belum');
+    else setStatus(r.row,'bad','persamaan garis belum tepat');});
+  if(good===4){fb('f2a','ok','<b>Koreksi tepat!</b> Kesalahan terdapat pada tanda garis biru. Sekarang periksa apakah DHP yang terbentuk sesuai dengan grafik.');progress('k2a');}
+  else if(empty)fb('f2a','warn','Lengkapi seluruh baris terlebih dahulu.');
+  else fb('f2a','bad','Belum tepat. Bandingkan kembali hasil substitusi titik (3, 1) dengan nilai pada ruas kanan.');});
+$('#b2b').addEventListener('click',()=>{const rs=readRows($('#rows2')).filter(r=>r.valid);
+  const cons=rs.map(r=>({a:r.a,b:r.b,c:r.c,s:r.s}));const lines=readRows($('#rows2')).map((r,i)=>r.valid?{a:r.a,b:r.b,c:r.c,color:T2[i].color}:null).filter(Boolean);
+  plot($('#c2s'),{box:B2,cons:cons,lines:lines});
+  if(rs.length<4){fb('f2b','warn','Lengkapi keempat baris terlebih dahulu agar DHP dapat diperiksa.');return;}
+  const d=diff(cons,tcons2,B2);
+  if(!d){fb('f2b','ok','<b>DHP sesuai dengan grafik!</b> Perbaikan tanda menghasilkan daerah penyelesaian yang tepat.');progress('k2b');}
+  else fb('f2b','bad',d==='wide'?'DHP masih terlalu luas dibanding grafik. Periksa kembali tanda pertidaksamaan.':'DHP terlalu sempit atau kosong. Periksa kembali tanda pertidaksamaan.');});
+reveal('#t2','#r2','#e2',20);
+
+/* ================= KEGIATAN 3 ================= */
+const B3={xmin:-1,xmax:12,ymin:-1,ymax:12};
+const T3=[{name:'Jumlah paket',color:ORANGE,A:1,B:1,C:10,s:'le'},{name:'Waktu kerja',color:PURPLE,A:2,B:1,C:14,s:'le'}];
+const tcons3=T3.map(t=>({a:t.A,b:t.B,c:t.C,s:t.s})).concat([{a:1,b:0,c:0,s:'ge'},{a:0,b:1,c:0,s:'ge'}]);
+let k3letters=false;
+function draw3(){
+  const pts=k3letters?[['O',0,0],['A',7,0],['B',4,6],['C',0,10]].map(p=>({x:p[1],y:p[2],color:'#222a44',label:p[0],r:5})):[];
+  plot($('#c3'),{box:B3,cons:tcons3,lines:T3.map(t=>({a:t.A,b:t.B,c:t.C,color:t.color})),pts:pts,grid:1,tick:2});
+  legend('l3',T3.map(t=>({color:t.color,name:t.name})));
+}
+$('#b3a').addEventListener('click',()=>{
+  const exp={m3a:'capacity',m3b:'hours',m3c:'reach'};let all=true,empty=false;
+  Object.keys(exp).forEach(id=>{const el=$('#'+id),v=el.value,ok=v===exp[id];mark(el,ok);if(!v)empty=true;if(!ok)all=false;});
+  if(all){fb('f3a','ok','<b>Interpretasi tepat!</b> Kendala pertama membatasi jumlah paket, kendala kedua membatasi waktu kerja, dan fungsi tujuan menyatakan perkiraan jangkauan promosi.');progress('k3a');}
+  else fb('f3a',empty?'warn':'bad',empty?'Pilih makna untuk ketiga bentuk matematika.':'Masih ada makna yang belum tepat. Perhatikan satuan dan informasi pada permasalahan.');
+});
+$('#b3b').addEventListener('click',()=>{
+  const exp={c3p:'no',c3q:'yes',c3r:'yes'};let all=true,empty=false;
+  Object.keys(exp).forEach(id=>{const el=$('#'+id),v=el.value,ok=v===exp[id];mark(el,ok);if(!v)empty=true;if(!ok)all=false;});
+  if(all){k3letters=true;draw3();fb('f3b','ok','<b>Penilaian tepat!</b> Rencana P tidak layak karena melanggar kedua kendala. Rencana Q dan R layak. Titik pojok pada grafik sekarang sudah diberi label. Kegiatan Fase 4 terbuka.');progress('k3b');}
+  else fb('f3b',empty?'warn':'bad',empty?'Tentukan kelayakan ketiga rencana.':'Periksa kembali dengan menghitung x + y dan 2x + y untuk setiap rencana.');
+});
+$('#b3c').addEventListener('click',()=>{const ex={bx:4,by:6},fv={v0:0,v1:3500,v2:4100,v3:3500};let all=true;
+  Object.keys(ex).forEach(id=>{const ok=near(val(id),ex[id]);mark($('#'+id),ok);if(!ok)all=false;});
+  Object.keys(fv).forEach(id=>{const ok=near(val(id),fv[id]);mark($('#'+id),ok);if(!ok)all=false;});
+  if(all){$('#tb3 tbody tr:nth-child(3)').classList.add('maxrow');fb('f3c','ok','<b>Perhitungan tepat!</b> Nilai terbesar adalah 4.100 orang pada titik B (4, 6).');progress('k3c');}
+  else fb('f3c','bad','Periksa kembali koordinat titik B dari x + y = 10 dan 2x + y = 14, kemudian hitung f(x, y) = 500x + 350y.');});
+$('#b3d').addEventListener('click',()=>{const ok=[near(val('kx'),4),near(val('ky'),6),near(val('km'),4100)];
+  ['kx','ky','km'].forEach((id,i)=>mark($('#'+id),ok[i]));
+  if(ok.every(Boolean)){fb('f3d','ok','<b>Rekomendasi tepat!</b> Panitia memilih 4 paket konten media sosial dan 6 paket poster cetak dengan perkiraan jangkauan maksimum 4.100 orang.');progress('k3d');}
+  else fb('f3d','bad','Pilih titik pojok dengan nilai fungsi tujuan terbesar, kemudian tuliskan jumlah setiap paket dan jangkauannya.');});
+$('#b3e').addEventListener('click',()=>{const v=$('#ev').value,reason=$('#evReason').value.trim();
+  if(!v){fb('f3e','warn','Pilih salah satu penilaian terlebih dahulu.');return;}
+  if(v!=='hours'){fb('f3e','bad','Hitung kedua kendala: x + y &le; 10 dan 2x + y &le; 14. Rencana 5 dan 5 memenuhi batas jumlah paket, tetapi periksa kembali waktu kerjanya.');return;}
+  if(reason.length<60){fb('f3e','warn','Tambahkan penjelasan minimal satu atau dua kalimat tentang mengapa batas waktu kerja dilanggar.');return;}
+  fb('f3e','ok','<b>Evaluasi tepat!</b> Rencana 5 dan 5 menggunakan 10 paket (memenuhi batas jumlah), tetapi membutuhkan 15 jam kerja, melebihi batas 14 jam. Rencana tersebut tidak layak.');progress('k3e');});
+$('#b3f').addEventListener('click',()=>{
+  const report=$('#t3report').value.trim();
+  const presented=$('#presented').checked;
+  if(report.length<120){fb('f3f','warn','Laporan masih terlalu singkat. Tuliskan 3-4 kalimat yang memuat rekomendasi dan alasan matematis kelompok.');return;}
+  if(!presented){fb('f3f','warn','Centang konfirmasi setelah kelompok menyampaikan rekomendasinya di depan kelas.');return;}
+  fb('f3f','ok','<b>Laporan kelompok selesai!</b> Rekomendasi sudah dituliskan dan presentasi telah dikonfirmasi. Diskusikan masukan dari guru atau kelompok lain.');
+  progress('k3f');
+});
+draw3();
+})();
+</script>
+</body>
+</html>
